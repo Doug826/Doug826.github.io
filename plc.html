@@ -1,0 +1,60 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PLC agent evaluations · Doug Christopher</title><meta name="description" content="Physics graduate working on AI evaluation, robotics and industrial control. Selected projects and experiments by Doug Christopher.">
+<link rel="icon" href="assets/dc.svg"><link rel="stylesheet" href="design.css"></head><body id="top">
+<main class="detail wrap"><a href="index.html#work">← Selected works</a><div class="study">
+
+<small>Automation · In progress</small>
+<h1>PLC agent evaluations</h1>
+<p class="q">
+          Does trying a program on a simulated machine help an AI agent write better PLC code than compiler
+          feedback alone?
+        </p>
+<strong>I reproduced the published scores on all 473 conditions. The agent comparison is still in
+          progress.</strong>
+<figure>
+<div class="art">
+<svg aria-label="The agent sends code to the compiler. The simulated plant returns feedback to the agent and supplies results for scoring." fill="currentColor" font-family="monospace" font-size="12" role="img" viewbox="0 0 520 200">
+<rect fill="none" height="54" rx="5" stroke="currentColor" width="100" x="15" y="70"></rect>
+<text text-anchor="middle" x="65" y="101">Agent</text>
+<rect fill="none" height="54" rx="5" stroke="currentColor" width="100" x="145" y="70"></rect>
+<text text-anchor="middle" x="195" y="101">Compiler</text>
+<rect fill="none" height="54" rx="5" stroke="currentColor" width="100" x="275" y="70"></rect>
+<text text-anchor="middle" x="325" y="101">Plant</text>
+<rect fill="none" height="54" rx="5" stroke="currentColor" width="100" x="405" y="70"></rect>
+<text text-anchor="middle" x="455" y="101">Scores</text>
+<path d="M115 97h26l-6 -5m6 5l-6 5M245 97h26l-6 -5m6 5l-6 5M375 97h26l-6 -5m6 5l-6 5M325 124v34H65v-30l-5 6m5 -6l5 6" fill="none" stroke="currentColor"></path>
+<text x="132" y="150">Simulation feedback</text>
+</svg>
+</div>
+<figcaption>
+            The proposed feedback loop. The agent can revise its program after seeing how the machine behaved.
+          </figcaption>
+</figure>
+<div class="prose">
+<h2>What I did</h2>
+<p>
+            When I wrote Structured Text for industrial machines, I had to check that each step happened in the right order. A compiler can accept a program that gets the sequence wrong. Can an agent catch that by running it in simulation?
+          </p>
+<p>
+            I set up PLCWorld locally. Its 100 tasks cover motion control and material handling. I ran the
+            saved GPT-5.5 programs against the simulated plant and compared the results with the published
+            records.
+          </p>
+<p>
+            I plan to compare a single attempt, compiler-guided repairs and repairs with simulation feedback.
+            I’ll also try a smaller open model and a revised prompt. I’ll keep the number of attempts equal
+            for the compiler and simulation comparison and record the extra simulation work.
+          </p>
+<h2>What I found</h2>
+<p>
+            I got the same scores as the PLCWorld authors on every condition. That tells me I can reproduce their scoring before I compare agents.
+          </p>
+<h2>Limits</h2>
+<p>
+            I haven’t established whether simulation helps. I’ll score task completion and safety violations
+            separately using the simulator. I plan to repeat runs on my own task split, pair results by task
+            and check any model judgements of readability and honesty against human ratings.
+          </p>
+<p><a href="https://github.com/Doug826/plc-agent-evals">Project on GitHub</a></p>
+</div>
+</div></main><script>try{document.documentElement.classList.toggle('light',localStorage.getItem('dc-mode')==='light')}catch{}</script></body></html>

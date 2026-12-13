@@ -1,0 +1,468 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robert, a home robot · Doug Christopher</title><meta name="description" content="Physics graduate working on AI evaluation, robotics and industrial control. Selected projects and experiments by Doug Christopher.">
+<link rel="icon" href="assets/dc.svg"><link rel="stylesheet" href="design.css">
+<style>
+.viewer{position:relative;height:min(72vh,660px);min-height:440px;margin:36px 0 0;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#89aacc1c,transparent 68%),var(--bg)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;font:11px/1.5 Code,monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--dim)}
+.caption{position:absolute;left:18px;top:18px;max-width:min(430px,calc(100% - 36px));padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);font-size:15px;color:var(--dim);opacity:0;transform:translateY(-6px);transition:opacity .35s,transform .35s var(--ease);pointer-events:none}
+.caption.show{opacity:1;transform:none}.caption b{color:var(--fg);font:italic 400 19px/1.1 Display,Georgia,serif;letter-spacing:-.02em;margin-right:4px}
+.rbar{position:absolute;left:14px;right:14px;bottom:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.pill{display:flex;align-items:center;gap:4px;border-radius:32px;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(12px);padding:5px;border:1px solid var(--line)}
+.pill button{padding:8px 14px;border-radius:24px;font-size:12px;color:var(--dim);min-height:36px}
+.pill button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.ex{gap:10px;padding:0 14px;flex:1 1 240px;max-width:380px}.ex label{font:10px/1.5 Code,monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--dim)}
+.ex input{flex:1;accent-color:var(--blue);height:36px;min-width:60px}
+.hint{position:absolute;right:18px;top:18px;font:10px/1.5 Code,monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--dim)}
+.parts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;margin:20px 0 0}
+.pcard,.plist{border:1px solid var(--line);border-radius:24px;background:var(--surface);padding:26px}
+.pcard h3{font-size:38px;margin:10px 0 6px}.pcard .pp{font:12px/1.6 Code,monospace;color:var(--blue);margin:0 0 14px}.pcard p{font-size:15px;margin:0}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 18px;align-content:start}
+.plist small{display:block;margin-bottom:4px}.plist button{display:block;text-align:left;font-size:14px;color:var(--dim);padding:3px 0;min-height:30px}
+.plist button:hover,.plist button.on{color:var(--fg)}.plist button.on::before{content:"→ ";color:var(--blue)}
+.study figcaption{justify-content:flex-start;gap:8px}
+.flows{display:grid;gap:14px;margin:0 0 1.6em}.flow{border:1px solid var(--line);border-radius:18px;padding:18px 20px;background:var(--surface)}
+.flow p{font-size:15px;margin:12px 0 0}.steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.step{font-size:13px;padding:4px 11px;border-radius:20px;border:1px solid var(--line);color:var(--fg);transition:background .25s,color .25s}
+.step.lit{background:var(--blue);border-color:var(--blue);color:var(--bg)}.arrow{color:var(--dim)}
+@media(max-width:760px){.parts{grid-template-columns:minmax(0,1fr)}.hint{display:none}.rbar .demos{width:100%;justify-content:space-between}.pill button{padding:8px 10px;font-size:11px}.viewer{border-radius:18px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body id="top">
+<main class="detail wrap"><a href="index.html#work">← Selected works</a><div class="study">
+
+<small>Robotics · In progress</small>
+<h1>Robert, a home robot</h1>
+<p class="q">
+          Can I build a robot from about £600 of parts that maps a room, picks things up and holds a conversation?
+        </p>
+<strong>The computers, power wiring and voice work. The motors and arm are on their way.</strong>
+<figure>
+<div class="viewer" id="view">
+<canvas id="cv" aria-label="Interactive 3D model of Robert. Drag to orbit, scroll to zoom, click a part for details."></canvas>
+<div id="load">Loading the model</div>
+<div class="hint">Drag · scroll · click a part</div>
+<div class="caption" id="cap"></div>
+<div class="rbar">
+<div class="pill ex"><label for="explode">Assembled</label><input id="explode" type="range" min="0" max="1" step="0.01" value="0"><label for="explode">Exploded</label></div>
+<div class="pill demos"><button data-demo="drive" aria-pressed="false">Drive</button><button data-demo="scan" aria-pressed="false">Map a room</button><button data-demo="pick" aria-pressed="false">Pick up</button><button data-demo="talk" aria-pressed="false">Talk</button></div>
+</div>
+</div>
+<div class="parts">
+<div class="pcard" id="card"><small id="c-tags">Parts</small><h3 id="c-name">Pick a part</h3><p class="pp" id="c-part">Click anything on the model, or a name in the list.</p><p id="c-text">Pull the slider to Exploded to see every component pulled apart.</p></div>
+<div class="plist" id="list"></div>
+</div>
+<figcaption>Modelled in Blender from the real parts list and shown with three.js.</figcaption>
+</figure>
+<div class="prose">
+<h2>What it is</h2>
+<p>
+            Robert is a two-wheeled robot with a laser scanner for mapping, a 3D-printed SO-101 arm for picking
+            things up and an old phone for a face. I’m building it in stages, as the parts arrive.
+          </p>
+<h2>How it fits together</h2>
+<p>
+            Three computers share the work. A Raspberry Pi 5 runs ROS 2 for mapping and navigation, a Raspberry Pi
+            Pico 2 runs the fast motor loop like a PLC task, and my PC handles speech and the calls to Claude.
+          </p>
+<div class="flows" id="flows"></div>
+<h2>Done so far</h2>
+<p>
+            The Pi runs Ubuntu 24.04 and ROS 2 Jazzy and talks to my PC over the network. The Pico runs MicroPython.
+            I built and tested the bench power harness, with a fuse and an emergency stop that cuts motor power but
+            keeps the Pi running.
+          </p>
+<p>
+            The voice loop is hands-free. Say “Hey Robert” and Whisper transcribes the question, Claude answers and a
+            local Piper voice speaks each sentence as it arrives. I also mapped a simulated room with a TurtleBot3 and
+            drove it around with Nav2, and built a first URDF model of Robert for ROS.
+          </p>
+<h2>Next</h2>
+<p>
+            When the motors arrive, the Pico gets its speed loop and encoder counting. Then comes the chassis, a map of a
+            real room, and the arm, trained by demonstration with LeRobot.
+          </p>
+<h2>Limits</h2>
+<p>
+            Nothing drives yet. The demos above are animations of what each part is for, not recordings of the
+            robot. The model’s sizes are estimates until I can measure the real parts.
+          </p>
+<p>
+<a href="https://github.com/Doug826/robot">Project on GitHub</a>
+</p>
+</div>
+</div></main><script>try{document.documentElement.classList.toggle('light',localStorage.getItem('dc-mode')==='light')}catch{}</script>
+<script src="assets/robert-model.js"></script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+{
+   // the Blender export, kept next to this page
+const SYSTEMS = {
+  drive:   {name:'Drive',   color:'#e6b84a'},
+  power:   {name:'Power and safety', color:'#ff6a3d'},
+  control: {name:'Control', color:'#6fd3a6'},
+  sense:   {name:'Sensing', color:'#7fb8ff'},
+  arm:     {name:'Arm',     color:'#ff9a76'},
+  head:    {name:'Head',    color:'#c9a2ff'},
+  frame:   {name:'Frame',   color:'#d6ad74'},
+};
+const ST = {arrived:['Arrived','st-arrived'], way:['On the way','st-way'], ordered:['Ordered','st-way'], plan:['Planned','st-plan']};
+// key = node name in robert.glb; e = exploded offset in metres (x forward, y up, z right)
+const PARTS = [
+  {k:'raspberry_pi', s:'control', st:'arrived', n:'Main computer', p:'Raspberry Pi 5 (4 GB) with Active Cooler',
+   t:'Runs Ubuntu 24.04 and ROS 2 Jazzy: it builds the map from the LiDAR, works out where the robot is, and plans a path with Nav2.', e:[-0.04,0.17,0.13]},
+  {k:'pico', s:'control', st:'arrived', n:'Motor controller', p:'Raspberry Pi Pico 2 on a breadboard',
+   t:'A fixed-rate loop, like a PLC task: it reads the wheel encoders, runs the speed control and drives the motor driver, taking speed commands from the Pi over USB.', e:[0.13,0.03,0.09]},
+  {k:'motor_driver', s:'control', st:'arrived', n:'Motor driver', p:'Cytron MDD3A dual motor driver',
+   t:'Turns the Pico\'s low-power signals into the 12 V current the two motors need, in both directions.', e:[0.13,0.03,-0.09]},
+  {k:'servo_bus_board', s:'control', st:'plan', n:'Servo bus board', p:'Serial bus servo adapter',
+   t:'Lets the Pi talk to all eight STS3215 servos in the arm and neck over one daisy-chained cable.', e:[-0.04,0.17,-0.13]},
+  {k:'lidar', s:'sense', st:'arrived', n:'Laser scanner', p:'Slamtec RPLIDAR C1',
+   t:'Spins a laser rangefinder through 360 degrees about ten times a second. Its scans become the room map and the obstacle picture for navigation.', e:[0,0.27,0]},
+  {k:'phone_head', s:'head', st:'plan', n:'Phone head', p:'Old smartphone on a pan and tilt neck (2 × STS3215)',
+   t:'The face, camera and microphone. The neck turns it toward whoever is talking, and the screen shows the face.', e:[-0.15,0.26,0]},
+  {k:'arm', s:'arm', st:'way', n:'Robot arm', p:'SO-101 open-source arm, 6 × STS3215 servos',
+   t:'A 3D-printed arm with a gripper, controlled with Hugging Face\'s LeRobot. It can be taught tasks by demonstration.', e:[0.17,0.2,0]},
+  {k:'battery', s:'power', st:'arrived', n:'Battery', p:'TalentCell 12 V lithium-ion pack',
+   t:'Its USB-C output (5 V, 5 A) powers the Pi; the two 12 V outputs feed the motors and the servos separately.', e:[-0.13,0.03,0]},
+  {k:'power_harness', s:'power', st:'arrived', n:'Fuse and wiring', p:'Blade fuse, Wago lever connectors, 18 AWG silicone wire',
+   t:'Protects the motor circuit and splits power without soldering. Built and tested on the bench.', e:[-0.06,0.04,-0.14]},
+  {k:'estop', s:'power', st:'arrived', n:'Emergency stop', p:'22 mm latching e-stop button',
+   t:'Cuts motor and servo power in hardware, so nothing moves, while the Pi stays on to log what happened.', e:[-0.13,0.21,-0.11]},
+  {k:'wheel_L', s:'drive', st:'way', n:'Left wheel', p:'65 mm rubber wheel',
+   t:'One of two driven wheels. Turning them at different speeds steers the robot, like a tank.', e:[0,-0.02,-0.17]},
+  {k:'wheel_R', s:'drive', st:'way', n:'Right wheel', p:'65 mm rubber wheel',
+   t:'One of two driven wheels. Turning them at different speeds steers the robot, like a tank.', e:[0,-0.02,0.17]},
+  {k:'motor_L', s:'drive', st:'way', n:'Left motor', p:'JGB37-520 12 V gear motor with encoder',
+   t:'A 110 rpm gear motor whose encoder counts 990 pulses per wheel turn, so the robot knows how far it has rolled.', e:[0,-0.06,-0.09]},
+  {k:'motor_R', s:'drive', st:'way', n:'Right motor', p:'JGB37-520 12 V gear motor with encoder',
+   t:'A 110 rpm gear motor whose encoder counts 990 pulses per wheel turn, so the robot knows how far it has rolled.', e:[0,-0.06,0.09]},
+  {k:'caster_front', s:'drive', st:'arrived', n:'Front caster', p:'Pololu ball caster, 1/2 inch metal ball',
+   t:'A free-rolling ball that keeps the base level without fighting the steering.', e:[0.07,-0.1,0]},
+  {k:'caster_rear', s:'drive', st:'arrived', n:'Rear caster', p:'Pololu ball caster, 1/2 inch metal ball',
+   t:'A free-rolling ball that keeps the base level without fighting the steering.', e:[-0.07,-0.1,0]},
+  {k:'upper_deck', s:'frame', st:'arrived', n:'Upper deck', p:'Basswood plywood',
+   t:'Carries the computer, the LiDAR, the arm and the head, up away from the motors.', e:[0,0.12,0]},
+  {k:'lower_deck', s:'frame', st:'arrived', n:'Lower deck', p:'Basswood plywood',
+   t:'Holds the motors underneath and the battery, driver and motor controller on top, keeping the weight low.', e:[0,-0.02,0]},
+  {k:'standoffs', s:'frame', st:'arrived', n:'Standoffs', p:'Brass hex standoffs',
+   t:'Space the two decks apart with room for the wiring between them.', e:[0,0.05,0]},
+];
+const FLOWS = [
+  {h:'Talking', id:'talk', steps:['Microphone','Whisper','Claude','Piper voice'], p:'Say "Hey Robert". Whisper turns speech into text, Claude writes the reply, and Piper speaks it sentence by sentence as it arrives.'},
+  {h:'Getting around', id:'nav', steps:['LiDAR','ROS 2 map','Nav2 path','Pico','Motors'], p:'The scanner builds the map, Nav2 plans a route, and the Pico turns speed commands into motor power.'},
+  {h:'Picking up', id:'arm', steps:['Camera','Pi','LeRobot','Servos','Gripper'], p:'The arm moves through a chain of six serial servos, following a policy learned from demonstrations.'},
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- side list and flows ----------
+const groups = {};
+PARTS.forEach(p => (groups[p.s] ||= []).push(p));
+$('list').innerHTML = Object.entries(groups).map(([s, ps]) =>
+  `<div><small>${SYSTEMS[s].name}</small>` + ps.map(p =>
+    `<button data-k="${p.k}">${esc(p.n)}</button>`).join('') + '</div>'
+).join('');
+$('flows').innerHTML = FLOWS.map(f => `<div class="flow" id="flow-${f.id}"><small>${f.h}</small><div class="steps">${
+  f.steps.map((s, i) => (i ? '<span class="arrow">→</span>' : '') + `<span class="step">${s}</span>`).join('')}</div><p>${f.p}</p></div>`).join('');
+
+// ---------- three.js scene ----------
+const view = $('view'), canvas = $('cv');
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let BLUE = new THREE.Color(css('--blue') || '#99bada');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 50);
+camera.position.set(0.95, 0.62, 0.95);
+const controls = new OrbitControls(camera, canvas);
+controls.target.set(0, 0.2, 0);
+controls.enableDamping = true;
+controls.minDistance = 0.35; controls.maxDistance = 4;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.autoRotate = true; controls.autoRotateSpeed = 0.8;
+controls.addEventListener('start', () => controls.autoRotate = false);
+
+scene.add(new THREE.HemisphereLight(0xf2f4f7, 0x202224, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 2.4);
+sun.position.set(1.2, 2.2, 0.8); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left:-1.5, right:1.5, top:1.5, bottom:-1.5, near:0.1, far:6});
+scene.add(sun);
+const rim = new THREE.DirectionalLight(0xb9d0e8, 1.2); rim.position.set(-1.5, 1, -1.2); scene.add(rim);
+
+const floor = new THREE.Mesh(new THREE.CircleGeometry(3, 64), new THREE.ShadowMaterial({opacity:0.35}));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+let grid;
+function theme() {
+  BLUE = new THREE.Color(css('--blue') || '#99bada');
+  if (grid) { scene.remove(grid); grid.geometry.dispose(); }
+  const light = document.documentElement.classList.contains('light');
+  grid = new THREE.GridHelper(6, 60, new THREE.Color(css('--dim')), new THREE.Color(css('--line')));
+  grid.material.transparent = true; grid.material.opacity = light ? 0.6 : 0.5; scene.add(grid);
+  floor.material.opacity = light ? 0.18 : 0.45;
+  renderer.toneMappingExposure = light ? 1.0 : 1.05;
+  cloud.material.color.copy(BLUE); beam.material.color.copy(BLUE);
+  if (selected) select(selected);
+}
+const themeWatch = new MutationObserver(theme); themeWatch.observe(document.documentElement, {attributes:true, attributeFilter:['class']});
+
+// room for the mapping demo (walls and two obstacles, drawn as outlines)
+const room = new THREE.Group(); room.visible = false; scene.add(room);
+const ROOM = {x0:-1.3, x1:1.5, z0:-1.0, z1:1.1};
+const BOXES = [{x0:0.55, x1:0.95, z0:-0.75, z1:-0.35}, {x0:-0.9, x1:-0.45, z0:0.45, z1:0.8}];
+function outline(b, h, color, op) {
+  const g = new THREE.BoxGeometry(b.x1 - b.x0, h, b.z1 - b.z0);
+  const m = new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({color, transparent:true, opacity:op}));
+  m.position.set((b.x0 + b.x1) / 2, h / 2, (b.z0 + b.z1) / 2); room.add(m);
+}
+outline(ROOM, 0.5, 0x8a8a8a, 0.35); BOXES.forEach(b => outline(b, 0.3, 0x8a8a8a, 0.55));
+const MAXP = 3000, pts = new Float32Array(MAXP * 3);
+const ptGeo = new THREE.BufferGeometry(); ptGeo.setAttribute('position', new THREE.BufferAttribute(pts, 3)); ptGeo.setDrawRange(0, 0);
+const cloud = new THREE.Points(ptGeo, new THREE.PointsMaterial({color:BLUE, size:0.022}));
+room.add(cloud);
+const beamGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+const beam = new THREE.Line(beamGeo, new THREE.LineBasicMaterial({color:BLUE, transparent:true, opacity:0.8}));
+room.add(beam);
+let selected = null; theme();
+
+// block for the pick-up demo
+const block = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.014, 0.014), new THREE.MeshStandardMaterial({color:0xd8cbff, roughness:0.4}));
+block.castShadow = true; block.visible = false; scene.add(block);
+
+// ---------- face on the phone ----------
+const faceCv = document.createElement('canvas'); faceCv.width = 256; faceCv.height = 512;
+const fx = faceCv.getContext('2d');
+const faceTex = new THREE.CanvasTexture(faceCv); faceTex.colorSpace = THREE.SRGBColorSpace;
+const face = {blink:0, mouth:0, listen:0, wave:0};
+function drawFace(t) {
+  fx.fillStyle = '#101113'; fx.fillRect(0, 0, 256, 512);
+  const open = face.blink > 0 ? 0.12 : 1;
+  fx.fillStyle = '#f5f5f5';
+  for (const x of [84, 172]) { fx.beginPath(); fx.ellipse(x, 200, 26, 34 * open + (face.listen ? 6 : 0), 0, 0, Math.PI * 2); fx.fill(); }
+  fx.fillStyle = '#99bada';
+  if (face.mouth > 0) { const h = 10 + 26 * Math.abs(Math.sin(t * 14)) * face.mouth; fx.beginPath(); fx.ellipse(128, 310, 40, h / 2, 0, 0, Math.PI * 2); fx.fill(); }
+  else { fx.fillRect(98, 306, 60, 8); }
+  if (face.listen) { fx.strokeStyle = '#d8cbff'; fx.lineWidth = 5; fx.beginPath();
+    for (let i = 0; i <= 40; i++) { const x = 48 + i * 4, y = 410 + Math.sin(i * 0.9 + t * 18) * 18 * Math.sin(i / 40 * Math.PI); i ? fx.lineTo(x, y) : fx.moveTo(x, y); } fx.stroke(); }
+  faceTex.needsUpdate = true;
+}
+
+// ---------- load the Blender model ----------
+const N = {};                 // node name -> object
+const comp = {};              // part key -> {obj, base, part, mats}
+let robot;
+new GLTFLoader().parse(window.ROBERT_GLTF, '', gltf => {
+  robot = gltf.scene; scene.add(robot);
+  robot.traverse(o => {
+    if (o.name) N[o.name] = o;
+    if (o.isMesh) {
+      o.castShadow = true; o.receiveShadow = true;
+      o.material = o.material.clone();
+      if (o.material.color) { const c = o.material.color, l = c.r * 0.3 + c.g * 0.59 + c.b * 0.11; c.lerp(new THREE.Color(l, l, l), 0.3); }
+      if (o.material.name === 'screen') o.material = new THREE.MeshBasicMaterial({map:faceTex});
+    }
+  });
+  if (N.phone_screen) { faceTex.center.set(0.5, 0.5); faceTex.rotation = Math.PI / 2; }
+  for (const p of PARTS) {
+    const obj = N[p.k]; if (!obj) continue;
+    const mats = []; obj.traverse(o => o.isMesh && o.material.emissive && mats.push(o.material));
+    obj.userData.part = p.k;
+    comp[p.k] = {obj, base:obj.position.clone(), part:p, mats};
+  }
+  ARM.rest = Object.fromEntries(['arm_pan','arm_shoulder','arm_elbow','arm_wrist','arm_jaw'].map(k => [k, N[k].rotation.clone()]));
+  $('load').remove();
+}, err => { $('load').textContent = 'The model could not load.'; console.error(err); });
+
+// ---------- selection ----------
+function select(k) {
+  selected = k;
+  for (const [key, c] of Object.entries(comp)) {
+    const on = key === k;
+    c.mats.forEach(m => { m.emissive.copy(on ? BLUE : new THREE.Color(0)); m.emissiveIntensity = on ? 0.45 : 0; });
+  }
+  document.querySelectorAll('#list button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  const p = PARTS.find(x => x.k === k); if (!p) return;
+  $('c-name').textContent = p.n; $('c-part').textContent = p.p; $('c-text').textContent = p.t;
+  $('c-tags').textContent = `${SYSTEMS[p.s].name} · ${ST[p.st][0]}`;
+}
+$('list').addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(b.dataset.k); });
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+let down = null;
+canvas.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+canvas.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5 || !robot) return;
+  const r = canvas.getBoundingClientRect();
+  ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObject(robot, true)[0];
+  if (!hit) return;
+  let o = hit.object; while (o && !o.userData.part) o = o.parent;
+  if (o) select(o.userData.part);
+});
+
+// ---------- exploded view ----------
+let explodeTarget = 0, explode = 0;
+function frameExplode(v) {
+  const tgt = new THREE.Vector3(0, 0.2 + 0.16 * v, 0);
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  camTo(tgt.clone().add(dir.multiplyScalar(1.45 + 0.5 * v)).toArray(), tgt.toArray());
+}
+$('explode').addEventListener('input', e => { explodeTarget = +e.target.value; if (demo) stopDemo(); });
+$('explode').addEventListener('change', e => frameExplode(+e.target.value));
+function setExplode(v) { explodeTarget = v; $('explode').value = v; frameExplode(v); }
+
+// ---------- demos ----------
+const cap = $('cap');
+function caption(html) { cap.innerHTML = html; cap.classList.toggle('show', !!html); }
+function lightFlow(id, i) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('lit'));
+  if (id != null && i >= 0) document.querySelectorAll(`#flow-${id} .step`)[i]?.classList.add('lit');
+}
+let demo = null, demoT = 0;
+const ARM = {rest:null};
+function stopDemo() {
+  demo = null; caption(''); lightFlow(null);
+  document.querySelectorAll('[data-demo]').forEach(b => b.setAttribute('aria-pressed','false'));
+  if (robot) { robot.position.set(0, 0, 0); robot.rotation.set(0, 0, 0); }
+  room.visible = false; block.visible = false; scene.attach(block);
+  face.mouth = 0; face.listen = 0;
+  if (ARM.rest) for (const [k, r] of Object.entries(ARM.rest)) N[k].rotation.copy(r);
+  if (N.head_pan) N.head_pan.rotation.set(0, 0, 0);
+  camGoal = null;
+}
+let camGoal = null;
+function camTo(pos, target) { camGoal = {pos:new THREE.Vector3(...pos), target:new THREE.Vector3(...target)}; controls.autoRotate = false; }
+document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click', () => {
+  const d = b.dataset.demo, again = demo === d;
+  stopDemo(); if (again || !robot) return;
+  demo = d; demoT = 0; b.setAttribute('aria-pressed','true'); setExplode(0);
+  if (d === 'drive') { camTo([1.3, 1.2, 1.9], [0, 0.12, 0.55]); caption('<b>Drive.</b> Two motors turn at different speeds to steer, and the encoders count every wheel turn so the robot knows how far it has gone.'); lightFlow('nav', 3); }
+  if (d === 'scan') { room.visible = true; ptGeo.setDrawRange(0, 0); np = 0; camTo([0.15, 3.1, 2.3], [0.1, 0, 0.05]); caption('<b>Map a room.</b> The LiDAR sweeps a laser through 360 degrees; each hit becomes a dot, and the dots become the walls of the map.'); lightFlow('nav', 0); }
+  if (d === 'pick') { block.visible = true; block.position.set(0.3, 0.007, 0); block.rotation.set(0, 0, 0); camTo([0.55, 0.42, 0.75], [0.18, 0.15, 0]); caption('<b>Pick up.</b> The SO-101 arm reaches down, grips the block, lifts it and sets it down to one side.'); lightFlow('arm', 3); }
+  if (d === 'talk') { camTo([0.5, 0.62, 0.62], [-0.08, 0.36, 0]); }
+}));
+
+// arm inverse kinematics in the arm's side plane (metres, from the Blender model)
+const SH = [0.075, 0.21], L1 = 0.112, L2 = 0.135, GRIP = [-0.007, 0.095];
+function armPose(reach, height, pan, jaw) {
+  const wx = reach + GRIP[0] - SH[0], wy = height + GRIP[1] - SH[1];
+  let d = Math.hypot(wx, wy); d = Math.min(d, L1 + L2 - 1e-4);
+  const c = (d * d - L1 * L1 - L2 * L2) / (2 * L1 * L2);
+  const rel = -Math.acos(Math.max(-1, Math.min(1, c)));
+  const a = Math.atan2(wy, wx) - Math.atan2(L2 * Math.sin(rel), L1 + L2 * Math.cos(rel));
+  const s = a - Math.PI / 2, e = (a + rel) - s;
+  return {pan, s, e, w:-(s + e), jaw};
+}
+function applyArm(q) {
+  N.arm_pan.rotation.set(0, q.pan, 0);
+  N.arm_shoulder.rotation.set(0, 0, q.s);
+  N.arm_elbow.rotation.set(0, 0, q.e);
+  N.arm_wrist.rotation.set(0, 0, q.w);
+  N.arm_jaw.rotation.set(0, 0, q.jaw);
+}
+const REST = {pan:0, s:0, e:0, w:0, jaw:0};
+const PICK = [ // [time s, pose]
+  [0, REST], [1.2, armPose(0.3, 0.06, 0, 0.45)], [2.2, armPose(0.3, 0.007, 0, 0.45)], [2.8, armPose(0.3, 0.007, 0, 0.0)],
+  [3.8, armPose(0.24, 0.12, 0, 0.0)], [5.0, armPose(0.24, 0.12, 1.2, 0.0)], [6.0, armPose(0.24, 0.007, 1.2, 0.0)],
+  [6.6, armPose(0.24, 0.007, 1.2, 0.45)], [7.6, armPose(0.24, 0.1, 1.2, 0.45)], [8.8, REST], [10, REST]];
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+function samplePick(t) {
+  for (let i = 1; i < PICK.length; i++) if (t <= PICK[i][0]) {
+    const [t0, a] = PICK[i - 1], [t1, b] = PICK[i], u = ease((t - t0) / (t1 - t0));
+    return {pan:lerp(a.pan, b.pan, u), s:lerp(a.s, b.s, u), e:lerp(a.e, b.e, u), w:lerp(a.w, b.w, u), jaw:lerp(a.jaw, b.jaw, u)};
+  }
+  return REST;
+}
+const TALK = [[0, -1, '<b>Talk.</b> "Hey Robert, what\'s on today?"'], [0.4, 0, null], [2.6, 1, '<b>Whisper</b> turns the speech into text on my PC…'],
+  [3.6, 2, '<b>Claude</b> writes a short reply…'], [4.6, 3, '<b>Piper</b> speaks it: "You\'ve got the robot build this afternoon, and the parcel with the motors should arrive."'], [8.6, -1, null]];
+
+let np = 0;
+function scanHit(ox, oz, a) {
+  const dx = Math.cos(a), dz = -Math.sin(a); let best = Infinity;
+  const seg = (x1, z1, x2, z2) => { const ex = x2 - x1, ez = z2 - z1, den = dx * ez - dz * ex; if (Math.abs(den) < 1e-9) return;
+    const t = ((x1 - ox) * ez - (z1 - oz) * ex) / den, u = ((x1 - ox) * dz - (z1 - oz) * dx) / den; if (t > 0.05 && u >= 0 && u <= 1 && t < best) best = t; };
+  for (const b of [ROOM, ...BOXES]) { seg(b.x0, b.z0, b.x1, b.z0); seg(b.x1, b.z0, b.x1, b.z1); seg(b.x1, b.z1, b.x0, b.z1); seg(b.x0, b.z1, b.x0, b.z0); }
+  return best;
+}
+
+// ---------- loop ----------
+function resize() {
+  const w = view.clientWidth, h = view.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+const ro = new ResizeObserver(resize); ro.observe(view);
+const clock = new THREE.Clock(), tmp = new THREE.Vector3(), lblBox = new THREE.Box3();
+let blinkAt = 2;
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  if (robot) {
+    explode += (explodeTarget - explode) * Math.min(1, dt * 6);
+    if (!demo) robot.position.y = 0.13 * explode;
+    for (const c of Object.values(comp)) c.obj.position.set(c.base.x + c.part.e[0] * explode, c.base.y + c.part.e[1] * explode, c.base.z + c.part.e[2] * explode);
+    N.lidar_rotor.rotation.y += dt * (demo === 'scan' ? 9 : 2.5);
+    if (t > blinkAt) { face.blink = 0.12; blinkAt = t + 2 + Math.random() * 3; }
+    face.blink = Math.max(0, face.blink - dt);
+
+    if (demo) demoT += dt;
+    if (demo === 'drive') {
+      const R = 0.55, w = 0.5, ang = demoT * w;
+      robot.position.set(R * Math.sin(ang), 0, R - R * Math.cos(ang));
+      robot.rotation.y = -ang;
+      const v = R * w, half = 0.115;
+      N.wheel_L.rotation.z -= (v * (R + half) / R) / 0.0325 * dt;
+      N.wheel_R.rotation.z -= (v * (R - half) / R) / 0.0325 * dt;
+    }
+    if (demo === 'scan') {
+      const o = N.lidar_rotor.getWorldPosition(tmp), hy = o.y, a1 = N.lidar_rotor.rotation.y, a0 = a1 - dt * 9;
+      for (let k = 1; k <= 8; k++) { const a = a0 + (a1 - a0) * k / 8, d = scanHit(o.x, o.z, a);
+      if (isFinite(d)) {
+        const hx = o.x + Math.cos(a) * d, hz = o.z - Math.sin(a) * d;
+        beamGeo.attributes.position.setXYZ(0, o.x, hy, o.z); beamGeo.attributes.position.setXYZ(1, hx, hy, hz); beamGeo.attributes.position.needsUpdate = true;
+        const i = np % MAXP; pts[i * 3] = hx; pts[i * 3 + 1] = hy; pts[i * 3 + 2] = hz; np++;
+        ptGeo.setDrawRange(0, Math.min(np, MAXP)); ptGeo.attributes.position.needsUpdate = true;
+      } }
+    }
+    if (demo === 'pick') {
+      const tt = demoT % 10; applyArm(samplePick(tt));
+      if (tt < 0.1) { scene.attach(block); block.position.set(0.3, 0.007, 0); block.rotation.set(0, 0, 0); }
+      if (tt > 2.8 && tt < 6.6 && block.parent !== N.arm_jaw) N.arm_jaw.attach(block);
+      if (tt >= 6.6 && block.parent === N.arm_jaw) { scene.attach(block); block.position.y = 0.007; block.rotation.set(0, block.rotation.y, 0); }
+    }
+    if (demo === 'talk') {
+      let step = TALK[0];
+      for (const s of TALK) if (demoT >= s[0]) step = s;
+      if (step[2] && cap.dataset.s !== String(step[0])) { caption(step[2]); cap.dataset.s = step[0]; }
+      lightFlow('talk', step[1]);
+      face.listen = demoT < 2.6 ? 1 : 0;
+      face.mouth = demoT > 4.6 && demoT < 8.4 ? 1 : 0;
+      N.head_pan.rotation.y = -Math.sin(Math.min(demoT, 1) * Math.PI / 2) * 0.55;
+      if (demoT > 9.5) { cap.dataset.s = ''; demoT = 0; }
+    }
+    drawFace(t);
+
+  }
+  if (camGoal) {
+    camera.position.lerp(camGoal.pos, Math.min(1, dt * 2)); controls.target.lerp(camGoal.target, Math.min(1, dt * 2));
+    if (camera.position.distanceTo(camGoal.pos) < 0.01) camGoal = null;
+  }
+  controls.update(dt);
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__robert = {select, setExplode, stopDemo, get N() { return N; }, comp, camera, controls};
+}
+</script>
+</body></html>

@@ -1,0 +1,64 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fly brain map revisions · Doug Christopher</title><meta name="description" content="Physics graduate working on AI evaluation, robotics and industrial control. Selected projects and experiments by Doug Christopher.">
+<link rel="icon" href="assets/dc.svg"><link rel="stylesheet" href="design.css"></head><body id="top">
+<main class="detail wrap"><a href="index.html#work">← Selected works</a><div class="study">
+
+<small>Computational neuroscience</small>
+<h1>Fly brain map revisions</h1>
+<p class="q">
+          Does revising a fruit fly’s wiring map change which feeding responses a model predicts?
+        </p>
+<strong>None of the 17 predictions changed. Both versions agreed with the lab on 11 of them.</strong>
+<figure>
+<a class="lightplot" href="assets/v630_vs_v783_left_mn9.png"><img alt="Left MN9 spike rates for the same 17 cell types in FlyWire v630 and v783. Both versions miss five responses and give one false positive." loading="lazy" src="assets/v630_vs_v783_left_mn9.png"/></a><a class="darkplot" href="assets/v630_vs_v783_left_mn9_dark.png"><img alt="Left MN9 spike rates for the same 17 cell types in FlyWire v630 and v783. Both versions miss five responses and give one false positive." loading="lazy" src="assets/v630_vs_v783_left_mn9_dark.png"/></a>
+<figcaption>
+            The dots show firing rates. A single spike anywhere in the batch counted as a positive prediction.
+          </figcaption>
+</figure>
+<div class="prose">
+<h2>What I did</h2>
+<p>
+            I ran the Shiu et al. model in Brian2 on two releases of the FlyWire map. I started with v630 so I
+            could compare my runs with the published ones.
+          </p>
+<p>
+            Five input neurons needed new IDs. I checked the replacements against cell labels and connectivity
+            totals. I committed the comparison and confirmation rules before running v783.
+          </p>
+<p>
+            For each cell type, I stimulated the inputs at 50 Hz for 30 one-second trials. I checked whether
+            the left MN9 motor neuron fired and compared that prediction with whether the fly extended part of
+            its proboscis in the lab.
+          </p>
+<h2>What I found</h2>
+<p>
+            My v630 rerun agreed with the published model in 16 of 17 cases. The difference came down to one spike for TH_VUM in the published run. I saw none.
+          </p>
+<p>
+            The revised map left the same five misses and one false alarm. I followed up on one miss, Phantom.
+            I couldn’t calibrate a stable resting state, so I couldn’t run the planned test of the authors’
+            explanation.
+          </p>
+<h2>Limits</h2>
+<p>
+            Firing rates can change without changing a yes or no answer. I reported bootstrap intervals and
+            corrected tests in the repository. These results cover the cell types and readout I chose. The
+            Phantom explanation remains open.
+          </p>
+<h2>Run it yourself</h2>
+<p>
+            These commands check the saved spike counts and redraw the plots. The simulation notebooks are
+            separate.
+          </p>
+<pre tabindex="0"><code>git clone https://github.com/Doug826/fly-connectome-revisions.git
+cd fly-connectome-revisions
+python -m pip install numpy pandas pyarrow matplotlib
+python scripts/plot_release_comparison.py</code></pre>
+<p>
+<a href="https://github.com/Doug826/fly-connectome-revisions">Project on GitHub</a> ·
+            <a href="https://doi.org/10.5281/zenodo.24973937">Pre-registration</a> ·
+            <a href="https://doi.org/10.5281/zenodo.25092009">Stage 1 outcome</a> ·
+            <a href="https://doi.org/10.5281/zenodo.25093506">Amendment 1</a>
+</p>
+</div>
+</div></main><script>try{document.documentElement.classList.toggle('light',localStorage.getItem('dc-mode')==='light')}catch{}</script></body></html>

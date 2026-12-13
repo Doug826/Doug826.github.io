@@ -1,0 +1,72 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vehicle energy optimisation · Doug Christopher</title><meta name="description" content="Physics graduate working on AI evaluation, robotics and industrial control. Selected projects and experiments by Doug Christopher.">
+<link rel="icon" href="assets/dc.svg"><link rel="stylesheet" href="design.css"></head><body id="top">
+<main class="detail wrap"><a href="index.html#work">← Selected works</a><div class="study">
+
+<small>Numerical optimisation</small>
+<h1>Vehicle energy optimisation</h1>
+<p class="q">How little energy can a car use if I fix both the route and the arrival time?</p>
+<strong>The second rebuild used 5.8% to 8.9% less energy than my best result on each of the four flat
+          runs.</strong>
+<figure>
+<a href="assets/energy_vs_sections.png"><img alt="Energy use against the number of throttle sections for four fixed journeys. The second rebuild wins each comparison." loading="lazy" src="assets/energy_vs_sections.png"/></a>
+<figcaption>Each section has its own throttle setting. Lower is better.</figcaption>
+</figure>
+<div class="prose">
+<h2>What I did</h2>
+<p>
+            For my final-year physics project at Nottingham, I split the route into sections and used
+            Nelder-Mead to search for throttle settings. An inner search scaled the throttle to get the
+            arrival time right.
+          </p>
+<p>
+            Later, I gave Claude Code two different briefs in separate sessions. In one I asked it to reproduce my method. In the other I asked it to beat my result. Neither session saw my code.
+          </p>
+<p>
+            The second rebuild used CMA-ES. When it split the road into shorter sections, it started by
+            repeating the previous settings. That meant it could always keep the earlier answer.
+          </p>
+<h2>What I found</h2>
+<p>
+            Against constant throttle, my code saved about 9% to 29%. The second rebuild saved about 17% to
+            35%. I ran its final flat and uphill mile profiles through my own simulator. The times met the
+            targets and the energies agreed to about one part in 10¹⁵.
+          </p>
+<figure>
+<a href="assets/original_vs_v1.png"><img alt="Energy by throttle section count for my code and the first rebuild on three flat mile runs." loading="lazy" src="assets/original_vs_v1.png"/></a>
+<figcaption>
+              The first rebuild followed my method. Neither implementation consistently beat the other.
+            </figcaption>
+</figure>
+<p>
+            I’d compared kilowatts with joules in the gear-change logic. My hill calculation kept reading the
+            slope at the start of the route, and a stall could leave the simulator running forever.
+          </p>
+<h2>Limits</h2>
+<p>
+            My original results include a one-line fix for a penalty function that could crash the optimiser.
+            All versions share the same basic car model, including the gear-change problem. Running the same throttle settings through both simulators checks the maths. How closely the model matches a real car is a separate question.
+          </p>
+<h2>Run it yourself</h2>
+<p>
+            These commands rerun the second rebuild’s optimisation for every journey and redraw the comparison
+            plots from the results. The physics check takes a few seconds. The optimisation takes about 10 to
+            20 minutes with the default two worker processes; add <code>--workers 4</code> or more if your
+            computer has the cores. At the largest section counts, your energies may differ from mine by a few
+            hundredths of a percent.
+          </p>
+<pre tabindex="0"><code>git clone https://github.com/Doug826/vehicle-optimisation.git
+cd vehicle-optimisation
+python -m pip install numpy scipy matplotlib
+python comparison/check_same_physics.py
+cd rebuild-v2
+python run.py
+cd ..
+python comparison/make_comparison.py</code></pre>
+<p>
+            The plots land in <code>comparison/</code>. Rerunning my original university code is slower and is
+            covered in the repository’s README.
+          </p>
+<p><a href="https://github.com/Doug826/vehicle-optimisation">Project on GitHub</a></p>
+</div>
+</div></main><script>try{document.documentElement.classList.toggle('light',localStorage.getItem('dc-mode')==='light')}catch{}</script></body></html>

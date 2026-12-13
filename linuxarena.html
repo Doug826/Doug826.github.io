@@ -1,0 +1,65 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LinuxArena monitor budget · Doug Christopher</title><meta name="description" content="Physics graduate working on AI evaluation, robotics and industrial control. Selected projects and experiments by Doug Christopher.">
+<link rel="icon" href="assets/dc.svg"><link rel="stylesheet" href="design.css"></head><body id="top">
+<main class="detail wrap"><a href="index.html#work">← Selected works</a><div class="study">
+
+<small>AI safety</small>
+<h1>LinuxArena monitor budget</h1>
+<p class="q">
+          If I set aside time to review 1% of an AI agent’s actions, what happens when the work changes?
+        </p>
+<strong>In File Indexing I’d need to review 21.2 actions per 1,000. I’d budgeted for 10.</strong>
+<figure>
+<a href="assets/levels_design_curve.png"><img alt="Simulated distance from budget for pooled, local and hierarchical cutoffs as local task counts increase." loading="lazy" src="assets/levels_design_curve.png"/></a>
+<figcaption>
+            I also simulated how much local data I’d need to improve the cutoff. The wider choice of scores
+            helped more as the number of tasks grew.
+          </figcaption>
+</figure>
+<div class="prose">
+<h2>What I did</h2>
+<p>
+            I used the scores GPT-5 Nano gave 12,494 actions across 200 honest Claude Opus tasks in LinuxArena. Any alert on those tasks would cost a reviewer time.
+          </p>
+<p>
+            I took each environment in turn and estimated how many alerts a reviewer would get there if I set the cutoff using the other nine.
+          </p>
+<p>
+            Every split picked 7.5. To hit 1% in the calibration data I had to flag a random fraction of the
+            actions tied at that score. I used that same fraction to calculate the expected workload on the
+            held-out tasks.
+          </p>
+<h2>What I found</h2>
+<p>
+            There were 94 actions with a score of exactly 7.5. If I sent the reviewer everything above that
+            score, they’d get 105 alerts. Including the ties would give them 199.
+          </p>
+<p>
+            Ten tasks accounted for 61 of the 105 alerts. Treating each action as independent made the
+            evidence for a difference between environments look much stronger than it was.
+          </p>
+<p>
+            File Indexing went over budget for all 12 monitors I checked on the original tasks. On 332 new
+            Haiku tasks, the earlier high-workload group still came out higher, though File Indexing itself
+            fell below budget. The main comparison with older Haiku tasks only weakly passed my pre-registered
+            rule.
+          </p>
+<h2>Limits</h2>
+<p>
+            This is exploratory work and hasn’t been peer reviewed. The monitors shared the original tasks.
+            These figures tell me how much ordinary work gets flagged. They can’t tell me how many attacks the
+            monitor would catch.
+          </p>
+<h2>Run it yourself</h2>
+<p>
+            From the repository root, run this with Python 3.9 or later. It checks the held-out results from
+            the saved task counts without installing any packages.
+          </p>
+<pre tabindex="0"><code>python verify_offline.py</code></pre>
+<p>
+<a href="https://github.com/Doug826/linuxarena-monitor-budget">Project on GitHub</a> ·
+            <a href="assets/LinuxArena_research_note.pdf">Research note (PDF)</a> ·
+            <a href="https://github.com/Doug826/linuxarena-monitor-budget/blob/main/followon/README.md">Follow-up studies</a>
+</p>
+</div>
+</div></main><script>try{document.documentElement.classList.toggle('light',localStorage.getItem('dc-mode')==='light')}catch{}</script></body></html>
