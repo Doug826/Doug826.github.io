@@ -11,7 +11,7 @@ Move your pointer over the image to see the ASCII lens. Click to lock it and cli
 ## Publish from Windows
 
 1. In File Explorer, right-click the ZIP and choose Extract All. Open the extracted folder that contains index.html. Double-click index.html to preview the site locally.
-2. Review assets/Doug-Christopher-CV.pdf. The public CV leaves out the phone number and the prospective collaboration and updates the Phantom result. The email address and employment history will be public.
+2. Review assets/Doug-Christopher-CV.pdf. The public CV leaves out the prospective collaboration and updates the Phantom result. The phone number, email address and employment history will be public.
 3. Sign in as Doug826 at https://github.com/new. Choose Doug826 as owner, enter Doug826.github.io as the repository name and select Public. Leave README, licence and .gitignore unselected. Click Create repository. If the repository already exists, check its contents before changing anything.
 4. In the empty repository click “uploading an existing file”. In File Explorer select all the extracted contents together, including the assets folder, and drag them onto the upload area. Do not upload the ZIP or a wrapping folder. Check that index.html is at the top level and assets contains the PDFs, images, fonts and licences.
 5. Commit the files to main. In Settings > Pages, under Build and deployment, set Source to Deploy from a branch. Choose main and /(root) and click Save if offered.
