@@ -38,7 +38,7 @@ function paint(vary=false){
  if(document.hidden||scrollY>topSection.offsetHeight)return;
  lc.clearRect(0,0,letters.width,letters.height);lc.font='11px monospace'
  const light=root.classList.contains('light')
- lc.fillStyle=light?'#04090d':'#e3efff'
+ lc.fillStyle=light?'#0b1325':'#a9cdbe'
  for(let c of chars){
  let [x,y,k,a]=c
  let dist=Math.max(0,1-Math.hypot(pointer[0]-x,pointer[1]-y)/140)
@@ -55,18 +55,24 @@ const box=$('.portrait'),photo=$('.photo'),canvas=$('#ascii'),ctx=canvas.getCont
 let x=.5,y=.48,locked=false,armed=false
 function raster(){
  if(!photo.naturalWidth||!box.clientWidth)return
- const w=box.clientWidth,h=box.clientHeight,cols=Math.round(w/4.6),rows=Math.round(h/7.2),cw=w/cols,ch=h/rows
+ const w=box.clientWidth,h=box.clientHeight,cols=Math.round(w/3.1),rows=Math.round(h/4.9),cw=w/cols,ch=h/rows
+ const ratio=getComputedStyle(photo).objectFit==='contain'?Math.min(w/photo.naturalWidth,h/photo.naturalHeight):Math.max(w/photo.naturalWidth,h/photo.naturalHeight)
+ // shrink in halves first so the small sample keeps fine detail instead of aliasing
+ let src=photo,sw0=photo.naturalWidth,sh0=photo.naturalHeight
+ while(sw0*ratio/cw/2>cols*1.1&&sw0>64){const half=document.createElement('canvas');half.width=Math.round(sw0/2);half.height=Math.round(sh0/2);half.getContext('2d').drawImage(src,0,0,half.width,half.height);src=half;sw0=half.width;sh0=half.height}
  const sample=document.createElement('canvas');sample.width=cols;sample.height=rows
- const sc=sample.getContext('2d'),ratio=getComputedStyle(photo).objectFit==='contain'?Math.min(w/photo.naturalWidth,h/photo.naturalHeight):Math.max(w/photo.naturalWidth,h/photo.naturalHeight)
+ const sc=sample.getContext('2d');sc.imageSmoothingQuality='high'
  const sw=ratio*photo.naturalWidth/cw,sh=ratio*photo.naturalHeight/ch
- sc.drawImage(photo,(cols-sw)/2,(rows-sh)/2,sw,sh)
+ sc.drawImage(src,(cols-sw)/2,(rows-sh)/2,sw,sh)
  const pixels=sc.getImageData(0,0,cols,rows).data
- canvas.width=w*3;canvas.height=h*3;ctx.scale(3,3);ctx.fillStyle='#07090b';ctx.fillRect(0,0,w,h);ctx.font='bold '+(cw*1.72)+'px monospace';ctx.textAlign='center';ctx.textBaseline='middle'
- const ramp=' .:;-~=+*oX#8%@'
+ canvas.width=w*3;canvas.height=h*3;ctx.scale(3,3);ctx.fillStyle='#070d1a';ctx.fillRect(0,0,w,h);ctx.font='bold '+(cw*1.75)+'px monospace';ctx.textAlign='center';ctx.textBaseline='middle'
+ const ramp=" .'`^\",:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$"
  for(let i=0;i<cols*rows;i++){
- const v=(pixels[4*i]*.299+pixels[4*i+1]*.587+pixels[4*i+2]*.114)/255
- const lum=Math.min(1,Math.pow(Math.max(0,(v-.12)/.76),1.25))
- ctx.fillStyle='rgb('+[58+197*lum,76+179*lum,92+163*lum].join(',')+')'
+ const r=pixels[4*i],g=pixels[4*i+1],b=pixels[4*i+2],v=(r*.299+g*.587+b*.114)/255
+ const lum=Math.min(1,Math.pow(Math.max(0,(v-.08)/.8),1.1))
+ // the photo's own colour, lifted so dark tones still read on the black ground
+ const k=(.45+.75*lum)/Math.max(v,.06),sat=1.35,col=[r,g,b].map(c=>{const grey=v*255;return Math.round(Math.min(255,(grey+(c-grey)*sat)*k))})
+ ctx.fillStyle='rgb('+col.join(',')+')'
  ctx.fillText(ramp[Math.min(ramp.length-1,Math.floor(lum*ramp.length))],(i%cols+.5)*cw,(Math.floor(i/cols)+.53)*ch)
  }
  box.style.setProperty('--d',w*.53+'px')

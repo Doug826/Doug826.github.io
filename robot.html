@@ -1,8 +1,8 @@
 <!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Robert, a home robot · Doug Christopher</title><meta name="description" content="Physics graduate working on AI evaluation, robotics and industrial control. Selected projects and experiments by Doug Christopher.">
+<title>Home robot · Doug Christopher</title><meta name="description" content="Physics graduate working on AI evaluation, robotics and industrial control. Selected projects and experiments by Doug Christopher.">
 <link rel="icon" href="assets/dc.svg"><link rel="stylesheet" href="design.css">
 <style>
-.viewer{position:relative;height:min(72vh,660px);min-height:440px;margin:36px 0 0;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#89aacc1c,transparent 68%),var(--bg)}
+.viewer{position:relative;height:min(72vh,660px);min-height:440px;margin:36px 0 0;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#a9cdbe1a,transparent 68%),var(--bg)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #load{position:absolute;inset:0;display:grid;place-items:center;font:11px/1.5 Code,monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--dim)}
 .caption{position:absolute;left:18px;top:18px;max-width:min(430px,calc(100% - 36px));padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);font-size:15px;color:var(--dim);opacity:0;transform:translateY(-6px);transition:opacity .35s,transform .35s var(--ease);pointer-events:none}
@@ -31,14 +31,11 @@
 <main class="detail wrap"><a href="index.html#work">← Selected works</a><div class="study">
 
 <small>Robotics · In progress</small>
-<h1>Robert, a home robot</h1>
-<p class="q">
-          Can I build a robot from about £600 of parts that maps a room, picks things up and holds a conversation?
-        </p>
+<h1>Home robot</h1>
 <strong>The computers, power wiring and voice work. The motors and arm are on their way.</strong>
 <figure>
 <div class="viewer" id="view">
-<canvas id="cv" aria-label="Interactive 3D model of Robert. Drag to orbit, scroll to zoom, click a part for details."></canvas>
+<canvas id="cv" aria-label="Interactive 3D model of the robot. Drag to orbit, scroll to zoom, click a part for details."></canvas>
 <div id="load">Loading the model</div>
 <div class="hint">Drag · scroll · click a part</div>
 <div class="caption" id="cap"></div>
@@ -51,41 +48,21 @@
 <div class="pcard" id="card"><small id="c-tags">Parts</small><h3 id="c-name">Pick a part</h3><p class="pp" id="c-part">Click anything on the model, or a name in the list.</p><p id="c-text">Pull the slider to Exploded to see every component pulled apart.</p></div>
 <div class="plist" id="list"></div>
 </div>
-<figcaption>Modelled in Blender from the real parts list and shown with three.js.</figcaption>
+<figcaption>Figure 1. An interactive 3D model of the robot, built in Blender from the real parts list. Drag to turn it, use the slider to pull it apart, click any part to read what it does, and press the buttons to see each part at work.</figcaption>
 </figure>
 <div class="prose">
 <h2>What it is</h2>
-<p>
-            Robert is a two-wheeled robot with a laser scanner for mapping, a 3D-printed SO-101 arm for picking
-            things up and an old phone for a face. I’m building it in stages, as the parts arrive.
-          </p>
+<p>This is a two-wheeled home robot. It has a LiDAR for mapping, an SO-101 arm and an old phone for a face, camera and microphone. I’m building it in stages as the parts arrive.</p>
 <h2>How it fits together</h2>
-<p>
-            Three computers share the work. A Raspberry Pi 5 runs ROS 2 for mapping and navigation, a Raspberry Pi
-            Pico 2 runs the fast motor loop like a PLC task, and my PC handles speech and the calls to Claude.
-          </p>
+<p>Three computers share the work. A Raspberry Pi 5 runs ROS 2 to build a map and plan routes. A small Raspberry Pi Pico 2 runs the fast, steady loop that controls the motors. My PC handles speech and the conversation with Claude.</p>
 <div class="flows" id="flows"></div>
 <h2>Done so far</h2>
-<p>
-            The Pi runs Ubuntu 24.04 and ROS 2 Jazzy and talks to my PC over the network. The Pico runs MicroPython.
-            I built and tested the bench power harness, with a fuse and an emergency stop that cuts motor power but
-            keeps the Pi running.
-          </p>
-<p>
-            The voice loop is hands-free. Say “Hey Robert” and Whisper transcribes the question, Claude answers and a
-            local Piper voice speaks each sentence as it arrives. I also mapped a simulated room with a TurtleBot3 and
-            drove it around with Nav2, and built a first URDF model of Robert for ROS.
-          </p>
+<p>The Pi runs ROS 2 and talks to my PC over Wi-Fi, and the Pico is programmed in Python. I’ve built and tested the power wiring on the bench, with a fuse and an emergency stop button that cuts power to the motors but keeps the computers running.</p>
+<p>The voice already works, running on my PC for now. Say the wake word and a question: Whisper turns your speech into text, Claude writes the answer, and Piper reads each sentence aloud as soon as it’s written. I’ve also tested the navigation software in a simulator, where a ready-made virtual robot mapped a room and planned its own routes, and I’ve written a simple description of the robot’s shape that ROS uses to know where each part sits.</p>
 <h2>Next</h2>
-<p>
-            When the motors arrive, the Pico gets its speed loop and encoder counting. Then comes the chassis, a map of a
-            real room, and the arm, trained by demonstration with LeRobot.
-          </p>
+<p>When the motors arrive, the Pico will control their speed and count wheel turns, so the robot knows how far it has moved. Then I’ll build the body, map a real room and add the arm, which I’ll teach by demonstration with LeRobot.</p>
 <h2>Limits</h2>
-<p>
-            Nothing drives yet. The demos above are animations of what each part is for, not recordings of the
-            robot. The model’s sizes are estimates until I can measure the real parts.
-          </p>
+<p>Nothing drives yet. The demos above are animations of what each part is for, not recordings of the robot.</p>
 <p>
 <a href="https://github.com/Doug826/robot">Project on GitHub</a>
 </p>
@@ -114,19 +91,19 @@ const ST = {arrived:['Arrived','st-arrived'], way:['On the way','st-way'], order
 // key = node name in robert.glb; e = exploded offset in metres (x forward, y up, z right)
 const PARTS = [
   {k:'raspberry_pi', s:'control', st:'arrived', n:'Main computer', p:'Raspberry Pi 5 (4 GB) with Active Cooler',
-   t:'Runs Ubuntu 24.04 and ROS 2 Jazzy: it builds the map from the LiDAR, works out where the robot is, and plans a path with Nav2.', e:[-0.04,0.17,0.13]},
+   t:'The robot\'s main brain. It runs ROS 2, the standard robot software, to build a map from the laser scanner, work out where the robot is and plan a route.', e:[-0.04,0.17,0.13]},
   {k:'pico', s:'control', st:'arrived', n:'Motor controller', p:'Raspberry Pi Pico 2 on a breadboard',
-   t:'A fixed-rate loop, like a PLC task: it reads the wheel encoders, runs the speed control and drives the motor driver, taking speed commands from the Pi over USB.', e:[0.13,0.03,0.09]},
+   t:'Runs a fast, steady control loop: it counts wheel turns, keeps each motor at the speed the Pi asks for, and sends the power commands to the motor driver.', e:[0.13,0.03,0.09]},
   {k:'motor_driver', s:'control', st:'arrived', n:'Motor driver', p:'Cytron MDD3A dual motor driver',
-   t:'Turns the Pico\'s low-power signals into the 12 V current the two motors need, in both directions.', e:[0.13,0.03,-0.09]},
+   t:'Turns the Pico\'s low-power signals into the 12 V power the two motors need, forwards or backwards.', e:[0.13,0.03,-0.09]},
   {k:'servo_bus_board', s:'control', st:'plan', n:'Servo bus board', p:'Serial bus servo adapter',
-   t:'Lets the Pi talk to all eight STS3215 servos in the arm and neck over one daisy-chained cable.', e:[-0.04,0.17,-0.13]},
+   t:'Lets the Pi control all eight servos in the arm and neck over one shared cable.', e:[-0.04,0.17,-0.13]},
   {k:'lidar', s:'sense', st:'arrived', n:'Laser scanner', p:'Slamtec RPLIDAR C1',
-   t:'Spins a laser rangefinder through 360 degrees about ten times a second. Its scans become the room map and the obstacle picture for navigation.', e:[0,0.27,0]},
+   t:'Spins a laser rangefinder through 360 degrees about ten times a second. Its scans become the room map and show what is in the way.', e:[0,0.27,0]},
   {k:'phone_head', s:'head', st:'plan', n:'Phone head', p:'Old smartphone on a pan and tilt neck (2 × STS3215)',
-   t:'The face, camera and microphone. The neck turns it toward whoever is talking, and the screen shows the face.', e:[-0.15,0.26,0]},
+   t:'The face, camera and microphone. Two small motors in the neck will turn it toward whoever is talking.', e:[-0.15,0.26,0]},
   {k:'arm', s:'arm', st:'way', n:'Robot arm', p:'SO-101 open-source arm, 6 × STS3215 servos',
-   t:'A 3D-printed arm with a gripper, controlled with Hugging Face\'s LeRobot. It can be taught tasks by demonstration.', e:[0.17,0.2,0]},
+   t:'A 3D-printed arm with a gripper, controlled with LeRobot. It can be taught tasks by demonstration.', e:[0.17,0.2,0]},
   {k:'battery', s:'power', st:'arrived', n:'Battery', p:'TalentCell 12 V lithium-ion pack',
    t:'Its USB-C output (5 V, 5 A) powers the Pi; the two 12 V outputs feed the motors and the servos separately.', e:[-0.13,0.03,0]},
   {k:'power_harness', s:'power', st:'arrived', n:'Fuse and wiring', p:'Blade fuse, Wago lever connectors, 18 AWG silicone wire',
@@ -138,9 +115,9 @@ const PARTS = [
   {k:'wheel_R', s:'drive', st:'way', n:'Right wheel', p:'65 mm rubber wheel',
    t:'One of two driven wheels. Turning them at different speeds steers the robot, like a tank.', e:[0,-0.02,0.17]},
   {k:'motor_L', s:'drive', st:'way', n:'Left motor', p:'JGB37-520 12 V gear motor with encoder',
-   t:'A 110 rpm gear motor whose encoder counts 990 pulses per wheel turn, so the robot knows how far it has rolled.', e:[0,-0.06,-0.09]},
+   t:'A geared motor with an encoder that ticks 990 times per wheel turn, so the robot knows how far it has rolled.', e:[0,-0.06,-0.09]},
   {k:'motor_R', s:'drive', st:'way', n:'Right motor', p:'JGB37-520 12 V gear motor with encoder',
-   t:'A 110 rpm gear motor whose encoder counts 990 pulses per wheel turn, so the robot knows how far it has rolled.', e:[0,-0.06,0.09]},
+   t:'A geared motor with an encoder that ticks 990 times per wheel turn, so the robot knows how far it has rolled.', e:[0,-0.06,0.09]},
   {k:'caster_front', s:'drive', st:'arrived', n:'Front caster', p:'Pololu ball caster, 1/2 inch metal ball',
    t:'A free-rolling ball that keeps the base level without fighting the steering.', e:[0.07,-0.1,0]},
   {k:'caster_rear', s:'drive', st:'arrived', n:'Rear caster', p:'Pololu ball caster, 1/2 inch metal ball',
@@ -153,9 +130,9 @@ const PARTS = [
    t:'Space the two decks apart with room for the wiring between them.', e:[0,0.05,0]},
 ];
 const FLOWS = [
-  {h:'Talking', id:'talk', steps:['Microphone','Whisper','Claude','Piper voice'], p:'Say "Hey Robert". Whisper turns speech into text, Claude writes the reply, and Piper speaks it sentence by sentence as it arrives.'},
-  {h:'Getting around', id:'nav', steps:['LiDAR','ROS 2 map','Nav2 path','Pico','Motors'], p:'The scanner builds the map, Nav2 plans a route, and the Pico turns speed commands into motor power.'},
-  {h:'Picking up', id:'arm', steps:['Camera','Pi','LeRobot','Servos','Gripper'], p:'The arm moves through a chain of six serial servos, following a policy learned from demonstrations.'},
+  {h:'Talking', id:'talk', steps:['Microphone','Whisper','Claude','Piper voice'], p:'Say the wake word and a question. Whisper turns your speech into text, Claude writes the reply, and Piper reads it out sentence by sentence.'},
+  {h:'Getting around', id:'nav', steps:['LiDAR','Map','Route plan','Pico','Motors'], p:'The laser scanner builds a map of the room, ROS 2 plans a route through it, and the Pico turns the planned speeds into power for the motors.'},
+  {h:'Picking up', id:'arm', steps:['Camera','Pi','LeRobot','Servos','Gripper'], p:'The arm has six servos linked on one cable. It follows moves it has learned from being shown the task.'},
 ];
 
 const $ = id => document.getElementById(id);
@@ -269,6 +246,7 @@ new GLTFLoader().parse(window.ROBERT_GLTF, '', gltf => {
     if (o.isMesh) {
       o.castShadow = true; o.receiveShadow = true;
       o.material = o.material.clone();
+      if (o.material.name === 'printed_orange') o.material.color.set('#a9cdbe');   // printed parts in the site's celadon
       if (o.material.color) { const c = o.material.color, l = c.r * 0.3 + c.g * 0.59 + c.b * 0.11; c.lerp(new THREE.Color(l, l, l), 0.3); }
       if (o.material.name === 'screen') o.material = new THREE.MeshBasicMaterial({map:faceTex});
     }
@@ -385,7 +363,7 @@ function samplePick(t) {
   }
   return REST;
 }
-const TALK = [[0, -1, '<b>Talk.</b> "Hey Robert, what\'s on today?"'], [0.4, 0, null], [2.6, 1, '<b>Whisper</b> turns the speech into text on my PC…'],
+const TALK = [[0, -1, '<b>Talk.</b> "What\'s on today?"'], [0.4, 0, null], [2.6, 1, '<b>Whisper</b> turns the speech into text on my PC…'],
   [3.6, 2, '<b>Claude</b> writes a short reply…'], [4.6, 3, '<b>Piper</b> speaks it: "You\'ve got the robot build this afternoon, and the parcel with the motors should arrive."'], [8.6, -1, null]];
 
 let np = 0;

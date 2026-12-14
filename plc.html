@@ -5,12 +5,8 @@
 
 <small>Automation · In progress</small>
 <h1>PLC agent evaluations</h1>
-<p class="q">
-          Does trying a program on a simulated machine help an AI agent write better PLC code than compiler
-          feedback alone?
-        </p>
-<strong>I reproduced the published scores on all 473 conditions. The agent comparison is still in
-          progress.</strong>
+<p class="q">PLCs are the industrial computers that run factory machines. Does letting an AI agent test its PLC program on a simulated machine help it write better code than only seeing compiler errors?</p>
+<strong>I reproduced the published results for GPT-5.5’s programs on all 473 conditions. The comparison between agents is still in progress.</strong>
 <figure>
 <div class="art">
 <svg aria-label="The agent sends code to the compiler. The simulated plant returns feedback to the agent and supplies results for scoring." fill="currentColor" font-family="monospace" font-size="12" role="img" viewbox="0 0 520 200">
@@ -26,35 +22,17 @@
 <text x="132" y="150">Simulation feedback</text>
 </svg>
 </div>
-<figcaption>
-            The proposed feedback loop. The agent can revise its program after seeing how the machine behaved.
-          </figcaption>
+<figcaption>Figure 1. The loop I’m testing. Boxes are the steps and arrows show what passes between them. The agent writes a program, the compiler checks it, and it runs on a simulated plant (the machine) to produce scores. The new part is the arrow back along the bottom: the agent sees how the machine behaved and can revise its program. The figure leaves out the compiler’s error messages, which also go back to the agent.</figcaption>
 </figure>
 <div class="prose">
 <h2>What I did</h2>
-<p>
-            When I wrote Structured Text for industrial machines, I had to check that each step happened in the right order. A compiler can accept a program that gets the sequence wrong. Can an agent catch that by running it in simulation?
-          </p>
-<p>
-            I set up PLCWorld locally. Its 100 tasks cover motion control and material handling. I ran the
-            saved GPT-5.5 programs against the simulated plant and compared the results with the published
-            records.
-          </p>
-<p>
-            I plan to compare a single attempt, compiler-guided repairs and repairs with simulation feedback.
-            I’ll also try a smaller open model and a revised prompt. I’ll keep the number of attempts equal
-            for the compiler and simulation comparison and record the extra simulation work.
-          </p>
+<p>When I wrote Structured Text, a standard PLC language, for industrial machines, I had to check that each step happened in the right order. A compiler can accept a program that gets the order wrong. Can an AI agent catch that kind of mistake by running its program in a simulation?</p>
+<p>I set up the PLCWorld benchmark on my own computer. Its 100 tasks cover motion control and material handling, and each task is scored under several test conditions: different machine set-ups, such as timings and starting states, 473 in all. I ran the programs GPT-5.5 had already written for it against the simulated plant and compared the scores with the published ones.</p>
+<p>I’ve built three versions of the agent and am now comparing them: a single attempt, repairs guided by compiler errors, and repairs guided by what happened in the simulation. The simulating agent tests its program on conditions it designs itself within the ranges each task publishes, and is scored on the benchmark’s own conditions, which it never sees. I’ll also try a smaller open-weights model and a revised prompt. The compiler and simulation versions get the same number of attempts, and I record what each one costs.</p>
 <h2>What I found</h2>
-<p>
-            I got the same scores as the PLCWorld authors on every condition. That tells me I can reproduce their scoring before I compare agents.
-          </p>
+<p>My scores matched the PLCWorld authors’ on every one of the 473 conditions, so my setup gives the same results as theirs before I start comparing agents.</p>
 <h2>Limits</h2>
-<p>
-            I haven’t established whether simulation helps. I’ll score task completion and safety violations
-            separately using the simulator. I plan to repeat runs on my own task split, pair results by task
-            and check any model judgements of readability and honesty against human ratings.
-          </p>
+<p>I haven’t yet shown whether simulation helps. I’ll use the simulator to score separately whether each task was completed and whether any safety rules were broken. I’ll repeat each run three times on 60 of the 100 tasks, which I’ve set aside and won’t touch until my analysis plan is written down, compare the approaches task by task, and check any AI judgements of code readability and honesty against human ratings.</p>
 <p><a href="https://github.com/Doug826/plc-agent-evals">Project on GitHub</a></p>
 </div>
 </div></main><script>try{document.documentElement.classList.toggle('light',localStorage.getItem('dc-mode')==='light')}catch{}</script></body></html>

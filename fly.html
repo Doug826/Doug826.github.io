@@ -5,51 +5,24 @@
 
 <small>Computational neuroscience</small>
 <h1>Fly brain map revisions</h1>
-<p class="q">
-          Does revising a fruit fly’s wiring map change which feeding responses a model predicts?
-        </p>
-<strong>None of the 17 predictions changed. Both versions agreed with the lab on 11 of them.</strong>
+<p class="q">Scientists keep correcting FlyWire, a map of every neuron and connection in a fruit fly’s brain. Brain models are built from this map. Does a newer version of the map change what one of them predicts about when the fly will feed?</p>
+<strong>None of the 17 predictions changed. With either version of the map, the model matched real lab results for 11 of the 17.</strong>
 <figure>
 <a class="lightplot" href="assets/v630_vs_v783_left_mn9.png"><img alt="Left MN9 spike rates for the same 17 cell types in FlyWire v630 and v783. Both versions miss five responses and give one false positive." loading="lazy" src="assets/v630_vs_v783_left_mn9.png"/></a><a class="darkplot" href="assets/v630_vs_v783_left_mn9_dark.png"><img alt="Left MN9 spike rates for the same 17 cell types in FlyWire v630 and v783. Both versions miss five responses and give one false positive." loading="lazy" src="assets/v630_vs_v783_left_mn9_dark.png"/></a>
-<figcaption>
-            The dots show firing rates. A single spike anywhere in the batch counted as a positive prediction.
-          </figcaption>
+<figcaption>Figure 1. Each row is one stimulated cell type. The horizontal axis is how fast the feeding motor neuron (left MN9) fires, in spikes per second on a log scale: open circles are the old map (v630), filled dots the new one (v783), each the mean of 30 trials with a 95% interval. Cell types that never made MN9 fire sit in the separate 0 column on the left; any firing at all counts as the model predicting feeding. In the lab, the top group made real flies extend their proboscis; the bottom group didn’t. The right-hand column says whether the model matched the lab (correct, missed or false alarm). Look at each pair: none moves into or out of the 0 column, so the new map changed no prediction.</figcaption>
 </figure>
 <div class="prose">
 <h2>What I did</h2>
-<p>
-            I ran the Shiu et al. model in Brian2 on two releases of the FlyWire map. I started with v630 so I
-            could compare my runs with the published ones.
-          </p>
-<p>
-            Five input neurons needed new IDs. I checked the replacements against cell labels and connectivity
-            totals. I committed the comparison and confirmation rules before running v783.
-          </p>
-<p>
-            For each cell type, I stimulated the inputs at 50 Hz for 30 one-second trials. I checked whether
-            the left MN9 motor neuron fired and compared that prediction with whether the fly extended part of
-            its proboscis in the lab.
-          </p>
+<p>Shiu and colleagues built a computer model of the whole fly brain from FlyWire. I ran their model, written in Brian2, on two versions of the map: v630, which they used, and the newer v783. Starting with v630 let me check my runs matched their published results.</p>
+<p>In the newer map, five of the input neurons had new ID numbers. I found their new IDs with an ID-update tool for FlyWire (fafbseg), then checked that each match had the same cell label and a similar number of connections. Before running v783, I wrote down how I’d compare the two maps and what would count as a real change.</p>
+<p>I tested 17 types of input cell: the 14 that made flies feed in the lab, plus three that didn’t, including the model’s one known false alarm. For each, I stimulated those cells with random input averaging 50 Hz for thirty one-second trials and checked whether the left MN9 motor neuron, which drives feeding, fired at least once. I compared that prediction with whether real flies in the lab extended their proboscis.</p>
 <h2>What I found</h2>
-<p>
-            My v630 rerun agreed with the published model in 16 of 17 cases. The difference came down to one spike for TH_VUM in the published run. I saw none.
-          </p>
-<p>
-            The revised map left the same five misses and one false alarm. I followed up on one miss, Phantom.
-            I couldn’t calibrate a stable resting state, so I couldn’t run the planned test of the authors’
-            explanation.
-          </p>
+<p>My v630 run matched the published model in 16 of 17 cases. The one difference, TH_VUM, came down to a single spike: the published run had one, and mine had none.</p>
+<p>On the newer map the model made exactly the same mistakes: five cell types where flies fed but the model predicted they wouldn’t, and one false alarm. I followed up one miss, the Phantom neuron pair: switching them on made 60% of real flies extend their proboscis. Phantom quietens Scapula, a neuron that holds back the cells that drive MN9. My idea was that the model misses this because its neurons start silent: Scapula isn’t firing, so there is no brake for Phantom to release. I published a plan for the test before running it. On the planned settings the model would not settle into a steady, low level of background activity. After changes chosen from what I’d seen and listed openly, it came close, but it still failed the checks the plan required before testing Phantom: too many trials ran away, and even switching Scapula off completely barely raised MN9. So Phantom itself was never tested.</p>
 <h2>Limits</h2>
-<p>
-            Firing rates can change without changing a yes or no answer. I reported bootstrap intervals and
-            corrected tests in the repository. These results cover the cell types and readout I chose. The
-            Phantom explanation remains open.
-          </p>
+<p>A neuron can fire faster or slower without changing the yes-or-no prediction, so the repository also reports how much the firing rates changed, with confidence intervals and statistical tests I added after the runs, adjusted for running ten of them. No difference survived the adjustment, though that doesn’t prove the rates are identical. These results only cover the 17 cell types I tested, 50 Hz stimulation and the one motor neuron I read out. In the one calm state I found, switching Scapula off raised MN9 by only 0.7 spikes per trial, not clearly different from zero, so why the model misses Phantom is still open.</p>
 <h2>Run it yourself</h2>
-<p>
-            These commands check the saved spike counts and redraw the plots. The simulation notebooks are
-            separate.
-          </p>
+<p>These commands recheck the saved simulation results and redraw the plots. Rerunning the simulations themselves uses the notebooks in the repository.</p>
 <pre tabindex="0"><code>git clone https://github.com/Doug826/fly-connectome-revisions.git
 cd fly-connectome-revisions
 python -m pip install numpy pandas pyarrow matplotlib

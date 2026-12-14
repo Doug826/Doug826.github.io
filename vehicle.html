@@ -5,48 +5,26 @@
 
 <small>Numerical optimisation</small>
 <h1>Vehicle energy optimisation</h1>
-<p class="q">How little energy can a car use if I fix both the route and the arrival time?</p>
-<strong>The second rebuild used 5.8% to 8.9% less energy than my best result on each of the four flat
-          runs.</strong>
+<p class="q">How little energy can a car use to drive a fixed route and arrive at a fixed time?</p>
+<strong>An AI-built rebuild of my university project used 5.8% to 8.9% less energy than my best result on each of four flat journeys.</strong>
 <figure>
 <a href="assets/energy_vs_sections.png"><img alt="Energy use against the number of throttle sections for four fixed journeys. The second rebuild wins each comparison." loading="lazy" src="assets/energy_vs_sections.png"/></a>
-<figcaption>Each section has its own throttle setting. Lower is better.</figcaption>
+<figcaption>Figure 1. Energy used (lower is better) against how many sections the route is split into, each with its own throttle setting, for four flat journeys. Gold is my original code, and blue and green are the two AI rebuilds described below; the dotted line is the best constant throttle. Only the green line never gets worse as sections are added.</figcaption>
 </figure>
 <div class="prose">
 <h2>What I did</h2>
-<p>
-            For my final-year physics project at Nottingham, I split the route into sections and used
-            Nelder-Mead to search for throttle settings. An inner search scaled the throttle to get the
-            arrival time right.
-          </p>
-<p>
-            Later, I gave Claude Code two different briefs in separate sessions. In one I asked it to reproduce my method. In the other I asked it to beat my result. Neither session saw my code.
-          </p>
-<p>
-            The second rebuild used CMA-ES. When it split the road into shorter sections, it started by
-            repeating the previous settings. That meant it could always keep the earlier answer.
-          </p>
+<p>For my final-year physics project at the University of Nottingham, I simulated a car driving a set route and searched for the throttle settings that used the least energy while still arriving on time. I split the route into sections, each with its own throttle setting, and used Nelder-Mead to find the best settings. A second, inner search adjusted the throttle to hit the arrival time.</p>
+<p>Later, I asked Claude Code to rebuild the project twice, in separate sessions: once to reproduce my method, and once to beat my result. Neither session saw my code.</p>
+<p>The second rebuild used a different search method, CMA-ES. When it split the road into more sections, it started from the best settings it had already found, so it could never do worse than before.</p>
 <h2>What I found</h2>
-<p>
-            Against constant throttle, my code saved about 9% to 29%. The second rebuild saved about 17% to
-            35%. I ran its final flat and uphill mile profiles through my own simulator. The times met the
-            targets and the energies agreed to about one part in 10¹⁵.
-          </p>
+<p>Compared with holding the throttle constant, my code saved about 9% to 29% of the energy, and the second rebuild saved about 17% to 35%. To check the rebuild used the same physics, I ran its final throttle settings for the flat and uphill mile through my own simulator. The car arrived on time, and the energies matched to about one part in 10¹⁵.</p>
 <figure>
 <a href="assets/original_vs_v1.png"><img alt="Energy by throttle section count for my code and the first rebuild on three flat mile runs." loading="lazy" src="assets/original_vs_v1.png"/></a>
-<figcaption>
-              The first rebuild followed my method. Neither implementation consistently beat the other.
-            </figcaption>
+<figcaption>Figure 2. Energy saved compared with a constant throttle (higher is better) on three flat one-mile journeys, for my original code (gold) and the first rebuild (blue), which copied my method. Neither consistently beat the other.</figcaption>
 </figure>
-<p>
-            I’d compared kilowatts with joules in the gear-change logic. My hill calculation kept reading the
-            slope at the start of the route, and a stall could leave the simulator running forever.
-          </p>
+<p>Along the way I found bugs in my original code. The hill calculation kept reading the slope at the start of the route, and if the car stalled the simulator could run forever.</p>
 <h2>Limits</h2>
-<p>
-            My original results include a one-line fix for a penalty function that could crash the optimiser.
-            All versions share the same basic car model, including the gear-change problem. Running the same throttle settings through both simulators checks the maths. How closely the model matches a real car is a separate question.
-          </p>
+<p>My original results include one small fix: a one-line change to a penalty function that could crash the search. All versions share the same basic car model. Running the same throttle settings through both simulators shows the maths agrees; it doesn’t show how closely the model matches a real car.</p>
 <h2>Run it yourself</h2>
 <p>
             These commands rerun the second rebuild’s optimisation for every journey and redraw the comparison

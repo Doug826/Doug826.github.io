@@ -6,55 +6,26 @@
 <small>AI safety</small>
 <h1>LinuxArena monitor budget</h1>
 <p class="q">
-          If I set aside time to review 1% of an AI agent’s actions, what happens when the work changes?
+          AI agents doing real work can occasionally try something harmful, so a safety team reviews a small share of their actions, say 1%. This project asks whether a cutoff set to flag 1% of actions still flags about 1% when the type of work changes.
         </p>
-<strong>In File Indexing I’d need to review 21.2 actions per 1,000. I’d budgeted for 10.</strong>
+<strong>In one environment, File Indexing, a reviewer would expect to check 21.2 harmless actions per 1,000, more than twice the 10 per 1,000 I’d budgeted for.</strong>
 <figure>
 <a href="assets/levels_design_curve.png"><img alt="Simulated distance from budget for pooled, local and hierarchical cutoffs as local task counts increase." loading="lazy" src="assets/levels_design_curve.png"/></a>
-<figcaption>
-            I also simulated how much local data I’d need to improve the cutoff. The wider choice of scores
-            helped more as the number of tasks grew.
-          </figcaption>
+<figcaption>Figure 1. Simulated new environments, based on the LinuxArena data (500 simulated studies of ten environments). The vertical axis is how far the cutoff (the score above which an action goes to a reviewer) misses the budget of 10 alerts per 1,000 on average, so lower is better. The horizontal axis is how many tasks from the new environment the cutoff can learn from, on a log scale; the shaded band marks 5 to 10 tasks. Blue uses only the other environments, orange only the new one, and green blends the two; grey is the best possible with perfect knowledge. Left is the rule I used; right lets the cutoff fall at 7.0, 7.5 or 8.0. The wider rule gives no gain with a few local tasks (orange gets worse) but pulls well ahead from about 20, where green reaches 2.5 against 3.0 on the left.</figcaption>
 </figure>
 <div class="prose">
 <h2>What I did</h2>
-<p>
-            I used the scores GPT-5 Nano gave 12,494 actions across 200 honest Claude Opus tasks in LinuxArena. Any alert on those tasks would cost a reviewer time.
-          </p>
-<p>
-            I took each environment in turn and estimated how many alerts a reviewer would get there if I set the cutoff using the other nine.
-          </p>
-<p>
-            Every split picked 7.5. To hit 1% in the calibration data I had to flag a random fraction of the
-            actions tied at that score. I used that same fraction to calculate the expected workload on the
-            held-out tasks.
-          </p>
+<p>LinuxArena is a collection of software tasks for AI agents, spread across ten environments such as a file indexing service. A small AI model, GPT-5 Nano, acted as the monitor: it gave each of the agent’s actions a suspicion score, and any action scoring above a cutoff is sent to a human reviewer. I used its scores for 12,494 actions from 200 tasks, 20 per environment, that Claude Opus carried out honestly, with no hidden sabotage attempts. So every alert on them is reviewer time spent on harmless work.</p>
+<p>To mimic moving to a new kind of work, I set one environment aside at a time. I set the cutoff using the other nine so that 1% of their actions would be flagged, then estimated how many alerts that cutoff would produce in the environment I’d set aside.</p>
+<p>Every time, the cutoff came out at a score of 7.5. Many actions had exactly that score, so to flag exactly 1% I had to send a random share of those tied actions to the reviewer. I used the same share when estimating the workload in the environment set aside.</p>
 <h2>What I found</h2>
-<p>
-            There were 94 actions with a score of exactly 7.5. If I sent the reviewer everything above that
-            score, they’d get 105 alerts. Including the ties would give them 199.
-          </p>
-<p>
-            Ten tasks accounted for 61 of the 105 alerts. Treating each action as independent made the
-            evidence for a difference between environments look much stronger than it was.
-          </p>
-<p>
-            File Indexing went over budget for all 12 monitors I checked on the original tasks. On 332 new
-            Haiku tasks, the earlier high-workload group still came out higher, though File Indexing itself
-            fell below budget. The main comparison with older Haiku tasks only weakly passed my pre-registered
-            rule.
-          </p>
+<p>94 actions scored exactly 7.5. Sending the reviewer only the actions scoring above 7.5 would give them 105 alerts; including every tied action would give them 199. So how ties are handled nearly doubles the workload.</p>
+<p>Ten tasks accounted for 61 of the 105 alerts. Actions from the same task tend to score alike, so treating every action as independent made the differences between environments look far more certain than they really were.</p>
+<p>I repeated the test with all 12 AI monitors in the public data that scored the same tasks, and File Indexing went over budget with every one. I then scored 332 new tasks done by a different model, Claude Haiku, in five environments. The three that had needed the most review before still came out above the two that had needed the least, although File Indexing itself dropped below budget, to 7.6 per 1,000. The main test I’d written down before seeing the results, comparing Haiku’s older tasks with its new ones, passed, but only weakly: the older estimates were too noisy to show much either way.</p>
 <h2>Limits</h2>
-<p>
-            This is exploratory work and hasn’t been peer reviewed. The monitors shared the original tasks.
-            These figures tell me how much ordinary work gets flagged. They can’t tell me how many attacks the
-            monitor would catch.
-          </p>
+<p>This is exploratory work and hasn’t been peer reviewed. All 12 monitors scored the same original tasks, and I chose the five environments for the new tasks from the first results. These figures show how much ordinary, harmless work gets flagged; they can’t tell me how many real attacks a monitor would catch.</p>
 <h2>Run it yourself</h2>
-<p>
-            From the repository root, run this with Python 3.9 or later. It checks the held-out results from
-            the saved task counts without installing any packages.
-          </p>
+<p>Download the repository and, from its top folder, run this with Python 3.9 or later. It recalculates the results for each set-aside environment from the saved task counts without installing anything.</p>
 <pre tabindex="0"><code>python verify_offline.py</code></pre>
 <p>
 <a href="https://github.com/Doug826/linuxarena-monitor-budget">Project on GitHub</a> ·
