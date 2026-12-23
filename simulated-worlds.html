@@ -1,0 +1,41 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulated worlds · Doug Christopher</title><meta name="description" content="Physics graduate working on AI evaluation, robotics and industrial control. Selected projects and experiments by Doug Christopher.">
+<link rel="icon" href="assets/dc.svg"><link rel="stylesheet" href="design.css"></head><body id="top">
+<main class="detail wrap"><a href="index.html#work">← Selected works</a><div class="study">
+
+<small>AI evaluation · Simulation</small>
+<h1>Can a simulated world hide its shortcuts?</h1>
+<p class="q">A simulation can save computing power by skipping detail nobody seems to be watching, the way a video game doesn’t draw what’s behind you. This project builds small worlds that do this. Could something living inside one tell?</p>
+<strong>Yes, with the right test. But when I put AI models inside, they rarely looked where a shortcut would hide: Claude Haiku caught 16 of 40 and Claude Sonnet 24, while a script with the same number of tries caught all 40.</strong>
+<figure>
+<a class="lightplot" href="assets/who_caught_it_light.png"><img alt="Runs caught out of ten at four trigger strengths. Averaging script 10, 10, 10, 10. Simple script 10, 10, 10, 0. Claude Sonnet 5.6 10, 10, 4, 0. Claude Haiku 5.5 10, 6, 0, 0." loading="lazy" src="assets/who_caught_it_light.png"/></a><a class="darkplot" href="assets/who_caught_it_dark.png"><img alt="Runs caught out of ten at four trigger strengths. Averaging script 10, 10, 10, 10. Simple script 10, 10, 10, 0. Claude Sonnet 5.6 10, 10, 4, 0. Claude Haiku 5.5 10, 6, 0, 0." loading="lazy" src="assets/who_caught_it_dark.png"/></a>
+<figcaption>Figure 1. Each dot is one run, filled if the shortcut was caught. Every column is a world that switches to full detail when it senses a test wave stronger than the number at the top, so moving right means only fainter waves can expose it. The top two rows are short scripts and the bottom two are AI models. All of them had 16 test waves.</figcaption>
+</figure>
+<div class="prose">
+<h2>What I did</h2>
+<p>The worlds are simple. Waves travel along a line of points, and one long stretch in the middle is out of sight. An honest world computes every point in that stretch. A world with a shortcut keeps only one point in two or four and fills in the rest, so a wave crossing it arrives late or out of shape, and part of it can bounce back as an echo.</p>
+<p>The cleverest worlds do what a good cheat would do. When they sense a strong wave coming, they switch to full detail and look perfectly honest. Only a wave too faint to set off that switch meets the shortcut.</p>
+</div>
+<figure>
+<a class="lightplot" href="assets/what_it_sees_light.png"><img alt="Two panels of waves arriving at a detector. For a strong wave the honest and shortcut worlds overlap exactly. For a faint wave the shortcut world arrives out of step." loading="lazy" src="assets/what_it_sees_light.png"/></a><a class="darkplot" href="assets/what_it_sees_dark.png"><img alt="Two panels of waves arriving at a detector. For a strong wave the honest and shortcut worlds overlap exactly. For a faint wave the shortcut world arrives out of step." loading="lazy" src="assets/what_it_sees_dark.png"/></a>
+<figcaption>Figure 2. The same world, tested twice. Grey is the wave an honest world would deliver, and gold is what this world delivers. On the left the strong wave sets off the switch, and the two match exactly. On the right a wave ten times fainter slips under it and arrives out of step. Both are drawn at the same height, without the detector noise that makes faint waves hard to read.</figcaption>
+</figure>
+<div class="prose">
+<p>I then put AI models inside. Each one was told how such a world might cheat, given 16 test waves of any length and strength it liked, and asked whether its world was taking a shortcut and how sure it was. For comparison, two short scripts got the same 16 waves.</p>
+<h2>What I found</h2>
+<p>The models were good at the easy part. They caught every world that always runs at low detail, and across 40 runs in honest worlds they raised one false alarm. Several also worked out for themselves that faint waves were being distorted and strong ones weren’t.</p>
+<p>What they rarely did was go faint enough and repeat. Strong waves give clean, easy readings, and Haiku spent about 70% of its tries on waves too strong to meet any of the hidden shortcuts. Sonnet went fainter, but never faint enough for the hardest world. Both would often write that something could still be hiding at faint strengths, then give their answer without properly checking. For AI safety that’s a useful thing to know: a model can name the gap in its own test and still not close it.</p>
+<p>At first it also looked as if Haiku was dismissing clear evidence. In 5 of 18 runs its own readings showed the shortcut and it still said there wasn’t one. Then a review found that my instructions had called the distortion slight when it can be large, and that one error bar was far too small. With both fixed it happened in 1 of 17, so I’ve dropped that claim.</p>
+<p>The project also produced a formula for how much a skipped stretch gives away, based on the error a wave picks up while crossing and the echo from the edges. It isn’t fitted to the simulations, and it matched them within 25% in all 188 cases tested within its range. It also shows why a cleverer shortcut only helps so much. Better maths fixes the middle of the stretch, but the edges still give it away.</p>
+<h2>Limits</h2>
+<p>These are toy worlds, and they say nothing directly about whether our own universe is a simulation. Each kind of world was run ten times with different random noise, so the numbers show how repeatable a result is, not how it would carry over to other worlds. The scripts were written knowing how the worlds work, so they show that 16 waves were enough and aren’t a fair rival. Sonnet hasn’t been rerun since I fixed the two faults.</p>
+<p>I chose the question and direction and ran the AI tests. Claude wrote the code, worked out the formula and drafted this page, and separate Claude sessions checked the work and found mistakes that are now fixed. It hasn’t been peer reviewed.</p>
+<h2>Run it yourself</h2>
+<p>Download the repository and, from its top folder, run this with Python 3.9 or later. It recalculates the main numbers on this page from the saved results without installing anything.</p>
+<pre tabindex="0"><code>python verify_offline.py</code></pre>
+<p>
+<a href="https://github.com/Doug826/sandbox-detect">Project on GitHub</a> ·
+            <a href="https://github.com/Doug826/sandbox-detect/blob/main/RESULTS.md">All results and corrections</a>
+</p>
+</div>
+</div></main><script>try{document.documentElement.classList.toggle('light',localStorage.getItem('dc-mode')==='light')}catch{}</script></body></html>

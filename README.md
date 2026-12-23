@@ -1,6 +1,6 @@
 # Doug Christopher
 
-Open index.html in a browser. The site runs without a build step. It includes five case studies, a CV, a research note and three local 720p Wilmslow flyovers. The separate single-file preview uses smaller 432p versions of the same clips.
+Open index.html in a browser. The site runs without a build step. It includes six case studies, a CV, a research note and three local 720p Wilmslow flyovers. The separate single-file preview uses smaller 432p versions of the same clips.
 
 ## Portrait and certificates
 
